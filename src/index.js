@@ -3,6 +3,7 @@ const cors = require("cors");
 require("dotenv").config();
 const { connectDB } = require("./config/db");
 const carRoutes  = require("./routes/cars");
+const blogRoutes  = require("./routes/blogs");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -12,6 +13,7 @@ app.use(express.json());
 
 // Routes
 app.use("/cars", carRoutes);
+app.use("/blogs", blogRoutes);
 
 app.get("/", (req, res) => {
   res.send("Server is Running");

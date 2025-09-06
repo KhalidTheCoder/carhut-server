@@ -22,5 +22,6 @@ async function connectDB() {
 }
 
 const carsCollection = client.db("curhut").collection("vehicles");
+const blogsCollection = client.db("curhut").collection("blogs");
 
-module.exports = { connectDB, carsCollection };
+module.exports = { connectDB, carsCollection, blogsCollection };

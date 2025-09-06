@@ -3,7 +3,13 @@ const { carsCollection } = require("../config/db");
 // GET all cars
 async function getCars(req, res) {
   try {
-    const cars = await carsCollection.find().toArray();
+    let query = {};
+
+    if (req.query.brand) {
+      query.brand = { $regex: new RegExp(req.query.brand, "i") };
+    }
+
+    const cars = await carsCollection.find(query).toArray();
     res.json(cars);
   } catch (err) {
     res.status(500).json({ message: "Error fetching cars", error: err });
