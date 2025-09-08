@@ -6,13 +6,60 @@ async function getCars(req, res) {
     let query = {};
 
     if (req.query.brand) {
-      query.brand = { $regex: new RegExp(req.query.brand, "i") };
+      query.brand = { $regex: new RegExp(`^${req.query.brand.trim()}$`, "i") };
+    }
+
+    if (req.query.model) {
+      query.model = { $regex: new RegExp(`^${req.query.model.trim()}$`, "i") };
+    }
+
+    if (req.query.type && req.query.type.toLowerCase() !== "all") {
+      query.condition = {
+        $regex: new RegExp(`^${req.query.type.trim()}$`, "i"),
+      };
     }
 
     const cars = await carsCollection.find(query).toArray();
     res.json(cars);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching cars", error: err });
+    console.error("Error fetching cars:", err);
+    res.status(500).json({ message: "Error fetching cars" });
+  }
+}
+
+// Get unique brands
+async function getBrands(req, res) {
+  try {
+    const brands = await carsCollection
+      .aggregate([
+        { $group: { _id: "$brand" } },
+        { $project: { _id: 0, brand: "$_id" } },
+      ])
+      .toArray();
+
+    res.json(brands.map((b) => b.brand));
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching brands", error: err });
+  }
+}
+
+// Get models for a given brand
+async function getModels(req, res) {
+  try {
+    const { brand } = req.query;
+    if (!brand) return res.status(400).json({ message: "Brand required" });
+
+    const models = await carsCollection
+      .aggregate([
+        { $match: { brand } },
+        { $group: { _id: "$model" } },
+        { $project: { _id: 0, model: "$_id" } },
+      ])
+      .toArray();
+
+    res.json(models.map((m) => m.model));
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching models", error: err });
   }
 }
 
@@ -26,4 +73,4 @@ async function createCar(req, res) {
   }
 }
 
-module.exports = { getCars, createCar };
+module.exports = { getCars, createCar, getBrands, getModels };

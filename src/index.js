@@ -2,8 +2,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 const { connectDB } = require("./config/db");
-const carRoutes  = require("./routes/cars");
-const blogRoutes  = require("./routes/blogs");
+const carRoutes = require("./routes/cars");
+const blogRoutes = require("./routes/blogs");
 
 const app = express();
 const port = process.env.PORT || 5000;
